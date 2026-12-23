@@ -1,0 +1,2 @@
+# rear camera: fixed focus, no autofocus yet
+SUBSYSTEM=="video4linux", ATTR{name}=="dw9768*", ACTION=="add", RUN+="/usr/bin/v4l2-ctl -d $devnode -c focus_absolute=312"

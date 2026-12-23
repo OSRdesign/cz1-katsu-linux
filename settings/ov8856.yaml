@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: CC0-1.0
+%YAML 1.1
+---
+version: 1
+algorithms:
+  - BlackLevel:
+  - Awb:
+  - Adjust:
+  - Agc:
+  - Af:
+      # let auto exposure settle before the first scan
+      skip_frames: 30
+      # motor does not move below about 200 of 1023
+      map: [ 0.0, 0, 12.0, 1023 ]
+      ranges:
+        normal:
+          min: 2.3
+          max: 8.0
+          default: 3.66
+      speeds:
+        normal:
+          step_coarse: 0.9
+          step_fine: 0.3
+          step_frames: 4
+          contrast_ratio: 0.75
+...
