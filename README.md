@@ -72,6 +72,9 @@ sudo ./camera-boot.sh undo  # back to the normal boot
   libcamera's software ISP (including code by Raspberry Pi Ltd).
 - [velvet-os](https://github.com/velvet-os) by hexdump0815: the Debian images.
 
+Related: for the Lenovo Duet (krane), [LiYulin-s/mt83isp](https://github.com/LiYulin-s/mt83isp) takes a
+different approach using the ChromeOS image processing stack (not used or tested here).
+
 ## Licences
 
 Each part keeps the licence of the project it modifies: kernel drivers and device tree GPL-2.0
