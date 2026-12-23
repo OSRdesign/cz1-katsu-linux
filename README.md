@@ -34,7 +34,7 @@ its hardware working, so that other owners can keep theirs out of the bin.
 - **Chip video decoding shows green or broken pictures on screen** in GTK/GStreamer players.
   The kernel log shows `panfrost ... DATA_INVALID_FAULT`. Not solved; mpv is configured to avoid it.
 - **Suspend from a USB stick:** light and deep sleep resumed with the charger feeding the USB
-  hub. Unplugging the charger froze the system (cause not proven), so sleep stays disabled.
+  hub. Unplugging the charger froze the system , so sleep stays disabled. I will retest after internal storage install.
 - The chip's image converter (MDP3) failed every job in the camera boot.
 - Not tested: internal-storage install, a restore on a freshly flashed stick, other CZ1 variants,
   external screen, stylus.
