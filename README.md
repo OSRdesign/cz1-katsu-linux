@@ -41,8 +41,10 @@ its hardware working, so that other owners can keep theirs out of the bin.
 
 ## Install
 
-The scripts install prebuilt pieces from `bundle/bundle.tar.gz`, which is **not in this
-repository**. Build it first: see [docs/BUILD.md](docs/BUILD.md).
+The scripts install prebuilt pieces from `bundle/bundle.tar.gz`. Download `bundle.tar.gz` from
+the [latest release](https://github.com/OSRdesign/cz1-katsu-linux/releases/latest) into a `bundle/`
+folder next to the scripts, or build it yourself: see [docs/BUILD.md](docs/BUILD.md). The binaries
+fit only the kernel named above and have been tested on one device.
 
 ```
 sudo ./setup.sh             # base fixes; runs camera-setup.sh if the bundle is there
