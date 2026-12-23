@@ -6,7 +6,7 @@ its hardware working, so that other owners can keep theirs out of the bin.
 **Read this first**
 
 - Developed and tested on **one device** (`katsu`, sku32), running from a USB stick.
-- Written **with an AI assistant** (Claude), tested by the owner on the real tablet. Treat it as
+- Written **with an AI assistant** (Claude), tested by me.. Treat it as
   a hobby project, not reviewed upstream code. Some projects refuse AI-assisted contributions:
   do not submit these patches to postmarketOS/Nura or libcamera.
 - It modifies kernel boot partitions on the disk it runs from. It never writes the internal
