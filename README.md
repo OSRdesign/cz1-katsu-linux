@@ -31,20 +31,42 @@ its hardware working, so that other owners can keep theirs out of the bin.
 | Rear camera (OV8856, 8 MP) | photos and 1080p video at 30 fps, autofocus |
 | Front camera (OV02A10) | works |
 | Video recording | MP4 H.264 (chip encoder) + AAC, from GNOME Snapshot |
-| Video playback | mpv, decoded by the processor |
+| Video playback | mpv, decoded by the processor; Video Player with the chip, after the step below |
 
 ## Known problems
 
-- **Chip video decoding shows green or broken pictures on screen** in GTK/GStreamer players.
-  The kernel log shows `panfrost ... DATA_INVALID_FAULT`. Not solved; mpv is configured to avoid it.
+- **Chip video decoding shows green or broken pictures** in GTK/GStreamer players with a fresh
+  install. See "Chip video decoding" below. Browsers, mpv and VLC still decode on the processor.
 - **Touchscreen** sometimes fails to start. `touch-setup.sh` adds a service that probes it
   again; it delays startup by about 13 seconds.
 - **YouTube** videos in the browser sometimes stop within the first minute. Cause not found.
 - **Suspend from a USB stick:** light and deep sleep resumed with the charger feeding the USB
   hub. Unplugging the charger froze the system, so sleep stays disabled on a stick. Retested after the
   internal storage install: sleep works there.
-- The chip's image converter (MDP3) failed every job in the camera boot.
+- The chip's image converter (MDP3) returns blank pictures with linux-firmware's SCP firmware.
 - Not tested: a restore on a freshly flashed stick, other CZ1 variants, external screen, stylus.
+
+## Chip video decoding (optional)
+
+The MT8183 decoder writes tiled frames that the converter (MDP3) turns into ordinary ones. With
+linux-firmware's `mediatek/mt8183/scp.img` (v2.0.13324) every converter job fails with
+`VPU MDP failure:-22` and the output is blank. With the firmware ChromeOS ships (v2.0.2798) the same
+kernel driver works. You need your own ChromeOS recovery stick or unpacked recovery image for this
+tablet; the file is not part of this repository.
+
+```
+sudo ./video-decode-setup.sh            # recovery stick plugged in (or give the .bin image)
+sudo ./video-decode-setup.sh undo       # back to the original
+```
+
+It puts the firmware in `/lib/firmware/updates/` (the original stays), and patches GNOME's Video
+Player (Showtime) to send frames through the converter. Restart afterwards.
+
+On one tablet, H.264 decoded and converted this way was identical to processor decoding, and
+suspend, recording and both cameras still worked. In Video Player the processor load is about the
+same as before (36% against 39% of one core at 1080p): what you gain is a clean picture. The same
+processor runs video encoding and decoding, so use `undo` if something misbehaves. A Showtime
+package update removes the patch: run the script again. Run from a plugged-in stick; reading an image file is untested.
 
 ## Recordings made with release v0.1
 
