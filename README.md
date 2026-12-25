@@ -48,6 +48,20 @@ its hardware working, so that other owners can keep theirs out of the bin.
 
 ## Install
 
+On a freshly flashed velvet-os stick, with Wi-Fi connected, one command does the whole setup:
+
+```
+curl -fsSLO https://raw.githubusercontent.com/OSRdesign/cz1-katsu-linux/main/install.sh
+sudo bash install.sh check   # looks only, changes nothing
+sudo bash install.sh
+```
+
+It checks the model and kernel, downloads the camera bundle and verifies its checksum, asks for
+your keyboard layout, then runs the scripts below. The full run has **not yet been tested on a
+fresh image**.
+
+### Step by step
+
 The scripts install prebuilt pieces from `bundle/bundle.tar.gz`. Download `bundle.tar.gz` from
 the [latest release](https://github.com/OSRdesign/cz1-katsu-linux/releases/latest) into a `bundle/`
 folder next to the scripts, or build it yourself: see [docs/BUILD.md](docs/BUILD.md). The binaries
@@ -70,8 +84,8 @@ sudo ./keyboard-setup.sh
 ```
 
 Gives the top row its ChromeOS functions (Search + top row for F1-F10). It also sets **French
-AZERTY** with US QWERTY as second layout (Search+Space switches): edit the script first if you
-want other layouts.
+AZERTY** with US QWERTY as second layout (Search+Space switches); for others, run for example
+`sudo LAYOUTS=de,us ./keyboard-setup.sh`.
 
 ### Internal storage (optional, erases ChromeOS)
 

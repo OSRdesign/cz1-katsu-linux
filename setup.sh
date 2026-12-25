@@ -5,7 +5,10 @@ set -e
 cd "$(dirname "$0")"
 export DEBIAN_FRONTEND=noninteractive
 
-echo "== grow root filesystem";   /scripts/extend-rootfs.sh; sync
+echo "== grow root filesystem (only if the disk has unused space)"
+PART=$(findmnt -no SOURCE / | sed 's/\[.*//'); P=/sys/class/block/${PART#/dev/}
+DISK=/sys/class/block/$(lsblk -no PKNAME "$PART" | head -1)
+if [ $(( $(cat $DISK/size) - $(cat $P/start) - $(cat $P/size) )) -gt 2097152 ]; then /scripts/extend-rootfs.sh; sync; fi
 echo "== packages"
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends gnome-session gnome-shell gdm3 gnome-control-center \
