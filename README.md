@@ -46,6 +46,16 @@ its hardware working, so that other owners can keep theirs out of the bin.
 - The chip's image converter (MDP3) failed every job in the camera boot.
 - Not tested: a restore on a freshly flashed stick, other CZ1 variants, external screen, stylus.
 
+## Recordings made with release v0.1
+
+Videos recorded with the v0.1 bundle play in mpv and VLC but not in Chromium: the file starts with
+a sample that holds no picture. Release v0.2 fixes new recordings. An old one can be repaired
+without re-encoding (keep the original until you have played the new file):
+
+```
+ffmpeg -i old.mp4 -c copy fixed.mp4
+```
+
 ## Install
 
 On a freshly flashed velvet-os stick, with Wi-Fi connected, one command does the whole setup:

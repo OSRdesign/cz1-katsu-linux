@@ -1,5 +1,5 @@
---- /home/linux/cam/gst/gst-plugins-good1.0-1.26.2//sys/v4l2/gstv4l2object.c.orig	2026-12-23 03:12:26.385174623 +0000
-+++ /home/linux/cam/gst/gst-plugins-good1.0-1.26.2//sys/v4l2/gstv4l2object.c	2026-12-23 03:33:38.054975899 +0000
+--- a/sys/v4l2/gstv4l2object.c
++++ b/sys/v4l2/gstv4l2object.c
 @@ -3056,6 +3056,8 @@
  
      step_w = MAX (size.stepwise.step_width, 1);
@@ -42,21 +42,54 @@
  
    return MAX (ENCODED_BUFFER_MIN_SIZE, sizeimage);
  }
---- /home/linux/cam/gst/gst-plugins-good1.0-1.26.2//sys/v4l2/gstv4l2videoenc.c.orig	2026-12-23 03:19:25.633058674 +0000
-+++ /home/linux/cam/gst/gst-plugins-good1.0-1.26.2//sys/v4l2/gstv4l2videoenc.c	2026-12-23 03:33:38.049425047 +0000
-@@ -712,6 +712,17 @@
+--- a/sys/v4l2/gstv4l2videoenc.c
++++ b/sys/v4l2/gstv4l2videoenc.c
+@@ -192,6 +192,8 @@
+ static gboolean
+ gst_v4l2_video_enc_start (GstVideoEncoder * encoder)
+ {
++  g_object_set_data (G_OBJECT (encoder), "cz1-idr", NULL);
++  g_object_set_data (G_OBJECT (encoder), "cz1-sps", NULL);
+   GstV4l2VideoEnc *self = GST_V4L2_VIDEO_ENC (encoder);
+ 
+   GST_DEBUG_OBJECT (self, "Starting");
+@@ -712,6 +714,41 @@
        GST_VIDEO_CODEC_FRAME_UNSET_SYNC_POINT (frame);
      else
        GST_VIDEO_CODEC_FRAME_SET_SYNC_POINT (frame);
-+    /* CZ1: H.264 only, skip non-IDR slices that precede the first IDR */
++    /* CZ1: H.264 only. Before the first IDR the encoder sends SPS/PPS alone
++     * and one stray slice. Written out, the SPS/PPS become a sample without a
++     * picture, which Chromium refuses: keep them and put them on the IDR. */
 +    if (!g_object_get_data (G_OBJECT (encoder), "cz1-idr")) {
 +      guint8 h[5] = { 0, };
 +      gsize n = gst_buffer_extract (buffer, 0, h, sizeof (h));
 +      if (n == 5 && h[0] == 0 && h[1] == 0 && h[2] == 0 && h[3] == 1) {
-+        if ((h[4] & 0x1f) == 5)
-+          g_object_set_data (G_OBJECT (encoder), "cz1-idr", GINT_TO_POINTER (1));
-+        else if ((h[4] & 0x1f) == 1)
++        if ((h[4] & 0x1f) == 7 && gst_buffer_get_size (buffer) < 128) {
++          gpointer d; gsize len;
++          gst_buffer_extract_dup (buffer, 0, gst_buffer_get_size (buffer), &d, &len);
++          g_object_set_data_full (G_OBJECT (encoder), "cz1-sps",
++              g_bytes_new_take (d, len), (GDestroyNotify) g_bytes_unref);
 +          gst_clear_buffer (&buffer);
++        } else if ((h[4] & 0x1f) == 5) {
++          GBytes *sps = g_object_get_data (G_OBJECT (encoder), "cz1-sps");
++          if (sps) {
++            gsize len, size = gst_buffer_get_size (buffer);
++            gconstpointer d = g_bytes_get_data (sps, &len);
++            GstBuffer *out = gst_buffer_new_allocate (NULL, len + size, NULL);
++            GstMapInfo map;
++            gst_buffer_copy_into (out, buffer,
++                GST_BUFFER_COPY_FLAGS | GST_BUFFER_COPY_TIMESTAMPS, 0, -1);
++            gst_buffer_map (out, &map, GST_MAP_WRITE);
++            memcpy (map.data, d, len);
++            gst_buffer_extract (buffer, 0, map.data + len, size);
++            gst_buffer_unmap (out, &map);
++            gst_buffer_unref (buffer);
++            buffer = out;
++          }
++          g_object_set_data (G_OBJECT (encoder), "cz1-idr", GINT_TO_POINTER (1));
++        } else if ((h[4] & 0x1f) == 1) {
++          gst_clear_buffer (&buffer);
++        }
 +      }
 +    }
      frame->output_buffer = buffer;

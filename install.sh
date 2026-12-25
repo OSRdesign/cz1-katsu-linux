@@ -8,8 +8,8 @@
 #                        YES=1  do not ask
 set -e
 REPO=https://github.com/OSRdesign/cz1-katsu-linux
-BUNDLE_URL=$REPO/releases/download/v0.1/bundle.tar.gz
-BUNDLE_SHA=ecdfbbb1252185ff222cb147995d04c739d549f56e175bb6989c45111881a2db
+BUNDLE_URL=$REPO/releases/download/v0.2/bundle.tar.gz
+BUNDLE_SHA=34932fabfb45ed9e8bfda92dbd7b82f867d2a9913b3f86793a053f0946406801
 CAM_KERNEL=6.18.34-stb-cbm+
 MODE=${1:-install}
 export USER_NAME=${USER_NAME:-linux}
