@@ -53,5 +53,6 @@ if [ "$ACTION" = arm ]; then
   cgpt add -i 2 -P 0 -T 0 -S 0 "$DISK"
   dd if=kernel-cam.kpart of="$SLOT2" bs=1M conv=fsync status=none
   cgpt add -i 2 -P 12 -T 1 -S 0 "$DISK"
-  echo "armed for one try: restart and press Ctrl+U"
+  case $DISK in *mmcblk*) KEY=Ctrl+D;; *) KEY=Ctrl+U;; esac
+  echo "armed for one try: restart and press $KEY"
 fi

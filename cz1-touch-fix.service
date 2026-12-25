@@ -1,0 +1,9 @@
+[Unit]
+Description=CZ1: probe the touchscreen again if it failed at startup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cz1-touch-fix
+
+[Install]
+WantedBy=multi-user.target

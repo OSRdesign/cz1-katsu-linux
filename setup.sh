@@ -22,15 +22,21 @@ install -D -m644 61-cz1-sensor.hwdb /etc/udev/hwdb.d/61-cz1-sensor.hwdb; systemd
 echo "== Wi-Fi power saving off"
 printf '[connection]\nwifi.powersave = 2\n' > /etc/NetworkManager/conf.d/zz-cz1-wifi-powersave.conf
 echo "== graphics clock"
-printf 'w /sys/class/devfreq/13040000.gpu/max_freq - - - - 400000000\nw /sys/class/devfreq/13040000.gpu/min_freq - - - - 400000000\n' > /etc/tmpfiles.d/cz1-gpu.conf
-echo "== no automatic sleep while running from a stick (unmask after internal install)"
-systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+printf 'w /sys/class/devfreq/13040000.gpu/max_freq - - - - 800000000\nw /sys/class/devfreq/13040000.gpu/min_freq - - - - 300000000\n' > /etc/tmpfiles.d/cz1-gpu.conf
+echo "== sleep: suspend on internal storage only, never hibernate"
+systemctl mask hibernate.target hybrid-sleep.target
+case "$(findmnt -no SOURCE /)" in
+  /dev/mmcblk0*) systemctl unmask sleep.target suspend.target ;;
+  *)             systemctl mask sleep.target suspend.target ;;
+esac
 echo "== GNOME login screen"
 echo /usr/sbin/gdm3 > /etc/X11/default-display-manager
 systemctl disable lightdm || true
 ln -sf /usr/lib/systemd/system/gdm3.service /etc/systemd/system/display-manager.service
 mkdir -p /var/lib/AccountsService/users
 printf '[User]\nSession=gnome-wayland\n' > /var/lib/AccountsService/users/linux
+sh ./touch-setup.sh
+# keyboard layout and top row are a separate step: keyboard-setup.sh
 sync
 if [ -f bundle/bundle.tar.gz ]; then echo "== cameras and video"; ./camera-setup.sh; fi
 echo "== done, restart the tablet"

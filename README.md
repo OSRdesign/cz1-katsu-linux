@@ -5,23 +5,27 @@ its hardware working, so that other owners can keep theirs out of the bin.
 
 **Read this first**
 
-- Developed and tested on **one device** (`katsu`, sku32), running from a USB stick.
-- Written **with an AI assistant** (Claude), tested by me.. Treat it as
+- Developed and tested on **one device** (`katsu`, sku32), first from a USB stick, now
+  from its internal storage.
+- Written **with an AI assistant** (Claude), tested by me. Treat it as
   a hobby project, not reviewed upstream code. Some projects refuse AI-assisted contributions:
   do not submit these patches to postmarketOS/Nura or libcamera.
-- It modifies kernel boot partitions on the disk it runs from. It never writes the internal
-  storage. Have a ChromeOS recovery stick before you start. No warranty.
+- It modifies kernel boot partitions on the disk it runs from. The optional internal install
+  **erases ChromeOS** and everything on the internal storage. Have a ChromeOS recovery stick
+  before you start. No warranty.
 
 ## Base system
 
 [velvet-os](https://github.com/velvet-os/imagebuilder) `chromebook_kukui` Debian trixie image
-(260610), kernel `6.18.34-stb-cbm+`. Developer mode, boot from USB with Ctrl+U.
+(260610), kernel `6.18.34-stb-cbm+`. Developer mode. At the firmware warning screen: Ctrl+U boots USB, Ctrl+D the internal storage.
 
 ## What works
 
 | Part | State |
 |---|---|
-| Screen, touch, rotation, detachable keyboard | works |
+| Screen, touch, rotation, detachable keyboard | works (`touch-setup.sh`) |
+| ChromeOS top-row keys | works (`keyboard-setup.sh`) |
+| Suspend (internal storage) | works: deep sleep, roughly 1% battery per hour in a short test |
 | Wi-Fi, Bluetooth | works |
 | Speakers, headphones, microphone | works (`fix_audio.py`) |
 | Rear camera (OV8856, 8 MP) | photos and 1080p video at 30 fps, autofocus |
@@ -33,11 +37,14 @@ its hardware working, so that other owners can keep theirs out of the bin.
 
 - **Chip video decoding shows green or broken pictures on screen** in GTK/GStreamer players.
   The kernel log shows `panfrost ... DATA_INVALID_FAULT`. Not solved; mpv is configured to avoid it.
+- **Touchscreen** sometimes fails to start. `touch-setup.sh` adds a service that probes it
+  again; it delays startup by about 13 seconds.
+- **YouTube** videos in the browser sometimes stop within the first minute. Cause not found.
 - **Suspend from a USB stick:** light and deep sleep resumed with the charger feeding the USB
-  hub. Unplugging the charger froze the system , so sleep stays disabled. I will retest after internal storage install.
+  hub. Unplugging the charger froze the system, so sleep stays disabled on a stick. Retested after the
+  internal storage install: sleep works there.
 - The chip's image converter (MDP3) failed every job in the camera boot.
-- Not tested: internal-storage install, a restore on a freshly flashed stick, other CZ1 variants,
-  external screen, stylus.
+- Not tested: a restore on a freshly flashed stick, other CZ1 variants, external screen, stylus.
 
 ## Install
 
@@ -48,12 +55,36 @@ fit only the kernel named above and have been tested on one device.
 
 ```
 sudo ./setup.sh             # base fixes; runs camera-setup.sh if the bundle is there
-sudo ./camera-boot.sh arm   # try the camera boot once; restart, press Ctrl+U
+sudo ./camera-boot.sh arm   # try the camera boot once; restart, press Ctrl+U (stick) or Ctrl+D
 sudo ./camera-boot.sh keep  # make it the default (gives up automatic fallback)
 sudo ./camera-boot.sh undo  # back to the normal boot
 ```
 
-`setup.sh` switches the desktop to GNOME and disables sleep. Read it before running.
+`setup.sh` switches the desktop to GNOME, and disables sleep when run from a USB stick. Read it
+before running.
+
+### Keyboard (optional)
+
+```
+sudo ./keyboard-setup.sh
+```
+
+Gives the top row its ChromeOS functions (Search + top row for F1-F10). It also sets **French
+AZERTY** with US QWERTY as second layout (Search+Space switches): edit the script first if you
+want other layouts.
+
+### Internal storage (optional, erases ChromeOS)
+
+Set up and check everything on the stick first, cameras included (the installer expects them).
+With the charger connected:
+
+```
+sudo ./internal/internal-install.sh                  # checks only, changes nothing
+sudo ./internal/internal-install.sh I-ACCEPT-ERASE   # ERASES the internal storage and copies the system
+```
+
+Shut down, remove the stick, start with Ctrl+D, then run `sudo ./internal/post-install.sh`
+(swap file, sleep on) and arm the camera boot again.
 
 ## Contents
 
@@ -63,6 +94,9 @@ sudo ./camera-boot.sh undo  # back to the normal boot
 | `dts/` | camera device-tree additions for katsu |
 | `patches/` | libcamera (ISP support, autofocus, 1080p hardware downscale, orientation), GStreamer V4L2 (hardware H.264), Snapshot (MP4) |
 | `settings/` | udev, module, watchdog, focus tuning and mpv files |
+| `touch-setup.sh`, `cz1-touch-fix*` | touchscreen startup fix |
+| `keyboard-setup.sh`, `keyboard/` | layouts and top-row keys |
+| `internal/` | install to internal storage |
 
 ## Credits
 

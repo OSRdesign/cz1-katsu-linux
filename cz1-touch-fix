@@ -1,0 +1,14 @@
+#!/bin/sh
+# CZ1 touchscreen (gt7375p) sometimes fails to answer at startup: probe it again.
+DRV=/sys/bus/i2c/drivers/i2c_hid_of_goodix
+DEV=0-005d
+present() { grep -q 'Name="gt7375p' /proc/bus/input/devices; }
+sleep "${1:-10}"
+for try in 1 2 3 4 5; do
+  present && exit 0
+  echo "touchscreen missing, probing again (try $try)"
+  [ -e "$DRV/$DEV" ] && echo $DEV > $DRV/unbind
+  echo $DEV > $DRV/bind 2>/dev/null
+  sleep 3
+done
+present || { echo "touchscreen still missing"; exit 1; }
